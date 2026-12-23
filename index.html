@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Aurelia — Alta Cucina. Ristorante fine dining a Roma. Menu di degustazione, esperienze private e prenotazione della sala.">
+  <meta name="theme-color" content="#0D0D0D">
+  <title>Aurelia — Alta Cucina · Roma</title>
+
+  <!--
+    Sito dimostrativo in un unico file, pensato per un portfolio.
+    Per collegare un numero WhatsApp reale, modifica WHATSAPP_NUMBER nello script in fondo.
+  -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect fill='%230D0D0D' width='64' height='64'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Georgia' font-size='36' fill='%23C9A25E'%3EA%3C/text%3E%3C/svg%3E">
+
+  <style>
+    /* ==========================================================================
+       Design tokens
+       ========================================================================== */
+    :root {
+      --bg: #0D0D0D;
+      --surface: #141414;
+      --gold: #C9A25E;
+      --gold-dim: rgba(201, 162, 94, 0.22);
+      --ivory: #F5F2EB;
+      --muted: #9A958C;
+      --line: rgba(245, 242, 235, 0.1);
+      --serif: "Cormorant Garamond", "Palatino Linotype", Palatino, Georgia, serif;
+      --sans: "Inter", "Segoe UI", Helvetica, Arial, sans-serif;
+      --nav-h: 84px;
+      --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       Base
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ivory);
+      font-family: var(--sans);
+      font-weight: 300;
+      font-size: 16px;
+      line-height: 1.7;
+      letter-spacing: 0.01em;
+      text-rendering: optimizeLegibility;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    ::selection {
+      background: var(--gold);
+      color: var(--bg);
+    }
+
+    :focus-visible {
+      outline: 1px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    .skip {
+      position: absolute;
+      left: 1rem;
+      top: -4rem;
+      z-index: 400;
+      background: var(--gold);
+      color: var(--bg);
+      padding: 0.6rem 1rem;
+      text-decoration: none;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+    }
+
+    .skip:focus {
+      top: 1rem;
+    }
+
+    .wrap {
+      width: min(1120px, calc(100% - 2.75rem));
+      margin-inline: auto;
+    }
+
+    section {
+      scroll-margin-top: var(--nav-h);
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin: 0 0 1.15rem;
+      color: var(--gold);
+      font-size: 0.68rem;
+      font-weight: 400;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 2rem;
+      height: 1px;
+      background: var(--gold);
+      flex: none;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--serif);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.02;
+    }
+
+    /* Fade-in allo scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      animation: reveal-in 0.95s var(--ease) forwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 32%;
+    }
+
+    @keyframes reveal-in {
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* Fallback se il browser non supporta animation-timeline */
+    @supports not (animation-timeline: view()) {
+      .reveal {
+        animation: none;
+        transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+      }
+
+      .reveal.is-in {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* ==========================================================================
+       Pulsanti
+       ========================================================================== */
+    .btn {
+      --btn-fg: var(--ivory);
+      --btn-bd: var(--gold);
+      --btn-bg: var(--gold);
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      min-height: 48px;
+      padding: 0.9rem 1.6rem;
+      border: 1px solid var(--btn-bd);
+      background: transparent;
+      color: var(--btn-fg);
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      font-size: 0.68rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: color 0.4s var(--ease), border-color 0.4s var(--ease);
+    }
+
+    .btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--btn-bg);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.45s var(--ease);
+    }
+
+    .btn:hover {
+      color: var(--bg);
+    }
+
+    .btn:hover::before {
+      transform: scaleX(1);
+    }
+
+    .btn-ghost {
+      --btn-bd: rgba(245, 242, 235, 0.45);
+      --btn-bg: var(--ivory);
+    }
+
+    .btn-small {
+      min-height: 40px;
+      padding: 0.7rem 1.15rem;
+    }
+
+    /* ==========================================================================
+       Navbar
+       ========================================================================== */
+    .nav {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: var(--nav-h);
+      padding: 0 max(1.25rem, calc((100% - 1120px) / 2));
+      background: transparent;
+      border-bottom: 1px solid transparent;
+      transition: background 0.4s var(--ease), border-color 0.4s var(--ease), backdrop-filter 0.4s var(--ease);
+    }
+
+    .nav.is-scrolled {
+      background: rgba(13, 13, 13, 0.92);
+      border-bottom-color: var(--gold-dim);
+      backdrop-filter: blur(16px);
+    }
+
+    .logo {
+      position: relative;
+      z-index: 2;
+      color: var(--ivory);
+      text-decoration: none;
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      font-weight: 500;
+      letter-spacing: 0.42em;
+      padding-left: 0.42em; /* compensa il tracking sull'ultima lettera */
+    }
+
+    .nav-toggle {
+      position: relative;
+      z-index: 2;
+      display: none;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .nav-toggle span {
+      display: block;
+      width: 22px;
+      height: 1px;
+      background: var(--ivory);
+      transition: transform 0.35s var(--ease);
+    }
+
+    .nav-toggle.is-open span:first-child {
+      transform: translateY(4px) rotate(40deg);
+    }
+
+    .nav-toggle.is-open span:last-child {
+      transform: translateY(-4px) rotate(-40deg);
+    }
+
+    .nav-panel {
+      display: flex;
+      align-items: center;
+      gap: 2.1rem;
+    }
+
+    .nav-link {
+      position: relative;
+      color: var(--ivory);
+      text-decoration: none;
+      font-size: 0.68rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -6px;
+      width: 100%;
+      height: 1px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.35s var(--ease);
+    }
+
+    .nav-link:hover {
+      color: var(--gold);
+    }
+
+    .nav-link:hover::after {
+      transform: scaleX(1);
+    }
+
+    /* ==========================================================================
+       Hero
+       ========================================================================== */
+    .hero {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: calc(var(--nav-h) + 2rem) 0 6.5rem;
+      background:
+        linear-gradient(180deg, rgba(13, 13, 13, 0.35) 0%, rgba(13, 13, 13, 0.25) 32%, rgba(13, 13, 13, 0.72) 70%, #0D0D0D 100%),
+        url("https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=2400&q=80") center 40% / cover no-repeat;
+    }
+
+    .hero-content {
+      width: min(1120px, calc(100% - 2.75rem));
+      margin-inline: auto;
+    }
+
+    .hero-kicker {
+      margin: 0 0 1.25rem;
+      color: var(--gold);
+      font-size: 0.7rem;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      margin: 0;
+      max-width: 11ch;
+      font-size: clamp(3.4rem, 8vw, 7.2rem);
+      font-weight: 400;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--ivory);
+    }
+
+    .hero-lead {
+      max-width: 34rem;
+      margin: 1.5rem 0 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+      font-weight: 300;
+      line-height: 1.75;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-top: 2.25rem;
+    }
+
+    .hero-foot {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 1.6rem;
+      display: flex;
+      justify-content: space-between;
+      width: min(1120px, calc(100% - 2.75rem));
+      margin-inline: auto;
+      color: var(--muted);
+      font-size: 0.66rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+    }
+
+    .scroll-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .scroll-hint i {
+      display: block;
+      width: 1px;
+      height: 42px;
+      background: linear-gradient(var(--gold), transparent);
+      transform-origin: top;
+      animation: pulse-line 1.8s var(--ease) infinite;
+    }
+
+    @keyframes pulse-line {
+      0% { transform: scaleY(0.35); opacity: 0.4; }
+      50% { transform: scaleY(1); opacity: 1; }
+      100% { transform: scaleY(0.35); opacity: 0.4; }
+    }
+
+    /* Ingresso morbido del titolo */
+    .hero-kicker,
+    .hero h1,
+    .hero-lead,
+    .hero-actions {
+      animation: rise 1.05s var(--ease) both;
+    }
+
+    .hero h1 { animation-delay: 0.12s; }
+    .hero-lead { animation-delay: 0.24s; }
+    .hero-actions { animation-delay: 0.36s; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* ==========================================================================
+       Filosofia
+       ========================================================================== */
+    .section {
+      padding: clamp(4.5rem, 9vw, 8rem) 0;
+    }
+
+    .philo {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: clamp(2rem, 5vw, 5.5rem);
+      align-items: center;
+    }
+
+    .philo h2 {
+      margin: 0 0 1.4rem;
+      font-size: clamp(2.4rem, 4vw, 3.8rem);
+      max-width: 14ch;
+    }
+
+    .philo-copy p {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      max-width: 38rem;
+    }
+
+    .philo blockquote {
+      margin: 1.8rem 0 0;
+      padding: 0;
+      border: 0;
+      max-width: 28rem;
+    }
+
+    .philo blockquote p {
+      margin: 0;
+      color: var(--ivory);
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(1.45rem, 2vw, 1.85rem);
+      line-height: 1.35;
+    }
+
+    .philo blockquote footer {
+      margin-top: 0.85rem;
+      color: var(--gold);
+      font-family: var(--sans);
+      font-style: normal;
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .philo-visual {
+      position: relative;
+      margin: 0;
+    }
+
+    .philo-visual img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      background: var(--surface);
+      filter: saturate(0.8) contrast(1.05);
+    }
+
+    /* Cornice sfalsata, tipica dell'editoriale di lusso */
+    .philo-visual::after {
+      content: "";
+      position: absolute;
+      inset: 1.1rem -1.1rem -1.1rem 1.1rem;
+      border: 1px solid var(--gold-dim);
+      pointer-events: none;
+    }
+
+    .philo-visual figcaption {
+      margin-top: 1.5rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    /* ==========================================================================
+       Menu
+       ========================================================================== */
+    #menu {
+      background: var(--surface);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(2.5rem, 4.4vw, 4.2rem);
+    }
+
+    .section-head p {
+      margin: 0;
+      max-width: 22rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 1.75rem;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--line);
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab {
+      position: relative;
+      flex: none;
+      padding: 0.95rem 0;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      font-weight: 400;
+    }
+
+    .tab.is-active {
+      color: var(--ivory);
+    }
+
+    .tab::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transition: transform 0.35s var(--ease);
+    }
+
+    .tab.is-active::after,
+    .tab:hover::after {
+      transform: scaleX(1);
+    }
+
+    .panel {
+      display: none;
+      padding-top: 2.2rem;
+    }
+
+    .panel.is-active {
+      display: block;
+      animation: rise 0.55s var(--ease) both;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1.5rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-head h3 {
+      margin: 0 0 0.45rem;
+      font-size: clamp(2rem, 3vw, 2.8rem);
+    }
+
+    .panel-head p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 32rem;
+    }
+
+    .menu-price {
+      margin: 0;
+      color: var(--gold);
+      font-family: var(--serif);
+      font-size: clamp(2.4rem, 4vw, 3.4rem);
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .dish {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.35rem 1.5rem;
+      padding: 1.35rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .dish h4 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 1.65rem;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    .dish p {
+      grid-column: 1;
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .supplement {
+      color: var(--gold);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      align-self: center;
+    }
+
+    .panel-note {
+      margin: 1.4rem 0 0;
+      color: var(--muted);
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+    }
+
+    /* ==========================================================================
+       Esperienze
+       ========================================================================== */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin-top: 2.8rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(245, 242, 235, 0.06);
+      transition: transform 0.45s var(--ease), border-color 0.45s var(--ease);
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: var(--gold-dim);
+    }
+
+    .card-media {
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      background: #1b1b1b;
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(0.75) contrast(1.05);
+      transition: transform 0.8s var(--ease);
+    }
+
+    .card:hover img {
+      transform: scale(1.05);
+    }
+
+    .card-body {
+      padding: 1.5rem 1.4rem 1.6rem;
+    }
+
+    .card-index {
+      margin: 0 0 0.7rem;
+      color: var(--gold);
+      font-size: 0.66rem;
+      letter-spacing: 0.28em;
+    }
+
+    .card h3 {
+      margin: 0 0 0.7rem;
+      font-size: 2rem;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card-meta {
+      margin-top: 1.15rem;
+      color: var(--ivory);
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* ==========================================================================
+       Prenotazione
+       ========================================================================== */
+    .booking {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: clamp(2rem, 5vw, 4.5rem);
+      align-items: start;
+    }
+
+    .booking h2 {
+      margin: 0 0 1.2rem;
+      font-size: clamp(2.5rem, 4vw, 4rem);
+      max-width: 12ch;
+    }
+
+    .booking-copy p {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      max-width: 28rem;
+    }
+
+    .booking-facts {
+      margin: 1.6rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .booking-facts li {
+      padding: 0.75rem 0;
+      border-top: 1px solid var(--line);
+      color: var(--ivory);
+      font-size: 0.92rem;
+    }
+
+    .booking-facts span {
+      display: block;
+      color: var(--gold);
+      font-size: 0.66rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 0.2rem;
+    }
+
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--gold-dim);
+      padding: clamp(1.5rem, 3vw, 2.5rem);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.35rem 1.25rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .field-wide {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      color: var(--gold);
+      font-size: 0.66rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 0.75rem 0;
+      border: 0;
+      border-bottom: 1px solid rgba(154, 149, 140, 0.4);
+      border-radius: 0;
+      background: transparent;
+      color: var(--ivory);
+      outline: none;
+      transition: border-color 0.3s var(--ease);
+    }
+
+    .field select {
+      cursor: pointer;
+      color-scheme: dark;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-bottom-color: var(--gold);
+      outline: none;
+    }
+
+    .was-validated input:invalid,
+    .was-validated select:invalid {
+      border-bottom-color: #c46b5a;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.8rem;
+    }
+
+    .form-hint {
+      margin: 1rem 0 0;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .form-success h3 {
+      margin: 0 0 0.8rem;
+      font-size: clamp(2.2rem, 3vw, 3rem);
+    }
+
+    .form-success p {
+      margin: 0 0 0.8rem;
+      color: var(--muted);
+      max-width: 34rem;
+    }
+
+    .recap {
+      margin: 1.2rem 0 1.6rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--ivory);
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.35rem;
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       Footer
+       ========================================================================== */
+    .footer {
+      background: #101010;
+      border-top: 1px solid var(--gold-dim);
+      padding: clamp(3.5rem, 7vw, 5.5rem) 0 1.5rem;
+      scroll-margin-top: var(--nav-h);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 2rem 1.5rem;
+    }
+
+    .footer .logo {
+      display: inline-block;
+      margin-bottom: 0.9rem;
+    }
+
+    .footer-brand p,
+    .footer h2,
+    .footer a,
+    .footer li {
+      color: var(--muted);
+    }
+
+    .footer h2 {
+      margin: 0 0 0.9rem;
+      color: var(--gold);
+      font-family: var(--sans);
+      font-size: 0.66rem;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .footer ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .footer li + li {
+      margin-top: 0.35rem;
+    }
+
+    .footer a {
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      color: var(--ivory);
+    }
+
+    .socials {
+      display: flex;
+      gap: 0.85rem;
+      margin-top: 1.2rem;
+    }
+
+    .socials a {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(154, 149, 140, 0.35);
+      color: var(--ivory);
+      transition: border-color 0.3s var(--ease), color 0.3s var(--ease);
+    }
+
+    .socials a:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .legal {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 3rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+    }
+
+    /* ==========================================================================
+       Loader
+       ========================================================================== */
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      transition: opacity 0.6s var(--ease), visibility 0.6s var(--ease);
+    }
+
+    .loader span {
+      font-family: var(--serif);
+      letter-spacing: 0.48em;
+      padding-left: 0.48em;
+      font-size: 1.1rem;
+      color: var(--gold);
+    }
+
+    .loader.is-done {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    /* ==========================================================================
+       Responsive
+       ========================================================================== */
+    @media (max-width: 980px) {
+      .philo,
+      .booking,
+      .footer-grid,
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .section-head p {
+        text-align: left;
+      }
+
+      .philo-visual {
+        order: -1;
+        max-width: 520px;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .nav-toggle {
+        display: flex;
+      }
+
+      .nav-panel {
+        position: fixed;
+        inset: 0;
+        flex-direction: column;
+        justify-content: center;
+        gap: 1.6rem;
+        background: rgba(13, 13, 13, 0.98);
+        transform: translateY(-102%);
+        transition: transform 0.55s var(--ease);
+      }
+
+      .nav-panel.is-open {
+        transform: translateY(0);
+      }
+
+      .nav-link {
+        font-family: var(--serif);
+        font-size: 2rem;
+        letter-spacing: 0.08em;
+        text-transform: none;
+      }
+
+      .hero {
+        align-items: flex-end;
+        padding-bottom: 5.5rem;
+      }
+
+      .hero h1 {
+        max-width: 12ch;
+      }
+
+      .form-grid,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .hero-foot {
+        letter-spacing: 0.16em;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#contenuto">Vai al contenuto</a>
+
+  <div class="loader" id="loader" aria-hidden="true">
+    <span>AURELIA</span>
+  </div>
+
+  <!-- ============================== Navbar ============================== -->
+  <header class="nav" id="nav">
+    <a class="logo" href="#hero">AURELIA</a>
+
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="Apri il menu">
+      <span></span>
+      <span></span>
+    </button>
+
+    <nav class="nav-panel" id="nav-panel" aria-label="Principale">
+      <a class="nav-link" href="#filosofia">Filosofia</a>
+      <a class="nav-link" href="#menu">Menu</a>
+      <a class="nav-link" href="#esperienze">Esperienze</a>
+      <a class="nav-link" href="#dove-siamo">Dove Siamo</a>
+      <a class="btn btn-small" href="#prenota">Prenota</a>
+    </nav>
+  </header>
+
+  <main id="contenuto">
+    <!-- ============================== Hero ============================== -->
+    <section class="hero" id="hero">
+      <div class="hero-content">
+        <p class="hero-kicker">Alta cucina · Roma</p>
+        <h1>L’arte del gusto, <em>senza tempo.</em></h1>
+        <p class="hero-lead">Una sala di ventiquattro coperti su Via Giulia. Cucina di ricerca, servizio quieto, prodotti che arrivano solo quando sono davvero pronti.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#prenota">Prenota un tavolo</a>
+          <a class="btn btn-ghost" href="#menu">Scopri il Menu</a>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <span class="scroll-hint">Scorri <i aria-hidden="true"></i></span>
+        <span>Roma · Lazio</span>
+      </div>
+    </section>
+
+    <!-- ============================== Filosofia ============================== -->
+    <section class="section" id="filosofia">
+      <div class="wrap philo">
+        <div class="philo-copy reveal">
+          <p class="eyebrow">Filosofia</p>
+          <h2>Una cucina che ascolta la stagione, e poi tace.</h2>
+          <p>Aurelia occupa il piano nobile di un palazzo cinquecentesco. La sala è volutamente piccola: luce bassa, tavoli distanti, un servizio che non alza la voce. Qui il lusso non è l’eccesso, è l’attenzione.</p>
+          <p>Lavoriamo con poche mani e con fornitori che conosciamo per nome. Il pesce arriva all’alba dai porti del Tirreno, le verdure da orti del Lazio, il tartufo solo quando è davvero tale. Non inseguiamo la novità: cerchiamo la precisione.</p>
+          <p>Ogni percorso è scritto al mattino e dimenticato alla sera. Resta il gusto, non lo spettacolo.</p>
+          <blockquote>
+            <p>«Il lusso, qui, è il tempo che concediamo a un prodotto di essere soltanto se stesso.»</p>
+            <footer>La brigata</footer>
+          </blockquote>
+        </div>
+
+        <figure class="philo-visual reveal">
+          <img
+            src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=1400&q=80"
+            alt="Chef in giacca bianca, in una cucina professionale in penombra"
+            width="900"
+            height="1125"
+            loading="lazy">
+          <figcaption>La brigata, a servizio della materia prima.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ============================== Menu ============================== -->
+    <section class="section" id="menu">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <p class="eyebrow">Menu</p>
+            <h2>Degustazione</h2>
+          </div>
+          <p>Due percorsi chiusi, scritti sul mercato del giorno. I vini seguono il piatto, non il contrario.</p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Menu di degustazione">
+          <button class="tab is-active" role="tab" id="tab-mare" aria-selected="true" aria-controls="panel-mare" data-tab="mare" type="button">Degustazione Mare</button>
+          <button class="tab" role="tab" id="tab-terra" aria-selected="false" aria-controls="panel-terra" data-tab="terra" type="button">Degustazione Terra</button>
+          <button class="tab" role="tab" id="tab-vini" aria-selected="false" aria-controls="panel-vini" data-tab="vini" type="button">Cantina &amp; Vini</button>
+        </div>
+
+        <div class="panel is-active" role="tabpanel" id="panel-mare" aria-labelledby="tab-mare" data-panel="mare">
+          <div class="panel-head">
+            <div>
+              <h3>Degustazione Mare</h3>
+              <p>Sei tempi sul Tirreno. Crudi, burro nocciola, erbe amare.</p>
+            </div>
+            <p class="menu-price">168 €</p>
+          </div>
+          <article class="dish">
+            <h4>Ostrica e perla</h4>
+            <p>Gillardeau, gel al Champagne, perla di caviale Oscietra.</p>
+          </article>
+          <article class="dish">
+            <h4>Crudo di ricciola</h4>
+            <p>Agrumi di Sicilia, olio al pepe di Timut, finocchietto marino.</p>
+          </article>
+          <article class="dish">
+            <h4>Cappasanta arrosto</h4>
+            <p>Burro nocciola, cavolfiore affumicato, aneto.</p>
+          </article>
+          <article class="dish">
+            <h4>Spaghettone ai ricci</h4>
+            <span class="supplement">+32 € caviale</span>
+            <p>Ricci di mare, limone, bottarga di muggine. Il caviale è un supplemento, su richiesta.</p>
+          </article>
+          <article class="dish">
+            <h4>Rombo chiodato</h4>
+            <p>Vongole veraci, emulsione di finocchietto, brodo di crostacei.</p>
+          </article>
+          <article class="dish">
+            <h4>Sfera</h4>
+            <p>Cioccolato bianco, passion fruit, olio extravergine delicato.</p>
+          </article>
+          <p class="panel-note">Il percorso non è scomponibile. Abbinamento vini: 85 €.</p>
+        </div>
+
+        <div class="panel" role="tabpanel" id="panel-terra" aria-labelledby="tab-terra" data-panel="terra" hidden>
+          <div class="panel-head">
+            <div>
+              <h3>Degustazione Terra</h3>
+              <p>Sei tempi di bosco, cortile e riduzione. Più fondo, meno sale.</p>
+            </div>
+            <p class="menu-price">148 €</p>
+          </div>
+          <article class="dish">
+            <h4>Uovo morbido</h4>
+            <p>Cottura a bassa temperatura, tartufo nero, parmigiano 36 mesi.</p>
+          </article>
+          <article class="dish">
+            <h4>Tortello di piccione</h4>
+            <p>Fondo bruno, ciliegia acidula, timo limone.</p>
+          </article>
+          <article class="dish">
+            <h4>Animella</h4>
+            <p>Purè di topinambur, nocciola del Piemonte, sugo di arrosto.</p>
+          </article>
+          <article class="dish">
+            <h4>Chianina</h4>
+            <span class="supplement">frollatura 45 giorni</span>
+            <p>Filetto, riduzione al Barolo, scorzonera arrostita.</p>
+          </article>
+          <article class="dish">
+            <h4>Formaggi</h4>
+            <p>Selezione di tre latte, miele di acacia, mostarda di mele.</p>
+          </article>
+          <article class="dish">
+            <h4>Soufflé</h4>
+            <p>Grand Marnier, scorza d’arancia, crema fredda al latte.</p>
+          </article>
+          <p class="panel-note">Il percorso non è scomponibile. Abbinamento vini: 78 €.</p>
+        </div>
+
+        <div class="panel" role="tabpanel" id="panel-vini" aria-labelledby="tab-vini" data-panel="vini" hidden>
+          <div class="panel-head">
+            <div>
+              <h3>Cantina &amp; Vini</h3>
+              <p>Una carta breve. Champagne, vulcani, nebbiolo e un passito per chiudere.</p>
+            </div>
+            <p class="menu-price">da 12 €</p>
+          </div>
+          <article class="dish">
+            <h4>Abbinamento Mare</h4>
+            <span class="supplement">85 €</span>
+            <p>Cinque calici, dal Blanc de Blancs al passito. Servizio al tavolo.</p>
+          </article>
+          <article class="dish">
+            <h4>Abbinamento Terra</h4>
+            <span class="supplement">78 €</span>
+            <p>Cinque calici: bollicina di montagna, Etna, Barolo, dolce.</p>
+          </article>
+          <article class="dish">
+            <h4>Champagne Blanc de Blancs</h4>
+            <span class="supplement">28 €</span>
+            <p>Calice. Affinamento sui lieviti, finale di agrume e pietra.</p>
+          </article>
+          <article class="dish">
+            <h4>Etna Bianco</h4>
+            <span class="supplement">14 €</span>
+            <p>Calice. Carricante, sale, fiori bianchi.</p>
+          </article>
+          <article class="dish">
+            <h4>Barolo</h4>
+            <span class="supplement">22 €</span>
+            <p>Calice. Nebbiolo, rosa appassita, tannino preciso.</p>
+          </article>
+          <article class="dish">
+            <h4>Passito di Pantelleria</h4>
+            <span class="supplement">12 €</span>
+            <p>Calice. Albicocca, zagara, chiusura del pasto.</p>
+          </article>
+          <p class="panel-note">Acqua e caffè: 6 €. La carta completa si consulta in sala.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== Esperienze ============================== -->
+    <section class="section" id="esperienze">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <p class="eyebrow">Esperienze</p>
+            <h2>In privato</h2>
+          </div>
+          <p>Tre modi di occupare la casa, fuori dal servizio della sala. Si prenotano con qualche giorno di anticipo.</p>
+        </div>
+
+        <div class="cards">
+          <article class="card reveal">
+            <div class="card-media">
+              <img src="https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?auto=format&fit=crop&w=1200&q=80" alt="Sala riservata con tavolo apparecchiato e luci basse" width="800" height="600" loading="lazy">
+            </div>
+            <div class="card-body">
+              <p class="card-index">01</p>
+              <h3>Sala Privata</h3>
+              <p>Una stanza affacciata sul cortile, per cene che non devono essere ascoltate. Menu concordato con la brigata.</p>
+              <p class="card-meta">Fino a 12 ospiti · da 1.400 €</p>
+            </div>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-media">
+              <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1200&q=80" alt="Tavolo dello chef con piatti di alta cucina in sequenza" width="800" height="600" loading="lazy">
+            </div>
+            <div class="card-body">
+              <p class="card-index">02</p>
+              <h3>Cena dello Chef</h3>
+              <p>Otto posti al banco, di fronte al passe. Il menu non è annunciato: si mangia ciò che il mercato ha reso possibile.</p>
+              <p class="card-meta">220 € a persona · 8 posti</p>
+            </div>
+          </article>
+
+          <article class="card reveal">
+            <div class="card-media">
+              <img src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=1200&q=80" alt="Calici di vino rosso su un tavolo scuro, in una cantina" width="800" height="600" loading="lazy">
+            </div>
+            <div class="card-body">
+              <p class="card-index">03</p>
+              <h3>Degustazione in Cantina</h3>
+              <p>Un’ora tra le bottiglie, poi quattro assaggi in piedi. Champagne, due rossi, un dolce.</p>
+              <p class="card-meta">180 € a persona · su prenotazione</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== Prenotazione ============================== -->
+    <section class="section" id="prenota">
+      <div class="wrap booking">
+        <div class="booking-copy reveal">
+          <p class="eyebrow">Prenotazione</p>
+          <h2>Un tavolo si chiede, non si prende.</h2>
+          <p>Compila la richiesta. Prepariamo un messaggio per la sala: la prenotazione è confermata solo dopo la nostra risposta su WhatsApp.</p>
+          <ul class="booking-facts">
+            <li><span>Servizio</span>Martedì — Sabato, dalle 19:30. Ultimo ordine alle 21:30.</li>
+            <li><span>Abbigliamento</span>Elegante scuro. La sala è silenziosa: i telefoni restano in tasca.</li>
+            <li><span>Gruppi</span>Oltre gli otto ospiti, scrivici: apriamo la sala privata.</li>
+          </ul>
+        </div>
+
+        <div class="form-card reveal">
+          <form id="booking-form" novalidate>
+            <div class="form-grid">
+              <div class="field field-wide">
+                <label for="nome">Nome</label>
+                <input id="nome" name="nome" type="text" autocomplete="name" required minlength="2" placeholder="Il tuo nome">
+              </div>
+              <div class="field">
+                <label for="persone">Persone</label>
+                <select id="persone" name="persone" required>
+                  <option value="1">1</option>
+                  <option value="2" selected>2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                  <option value="8">8 o più</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="data">Data</label>
+                <input id="data" name="data" type="date" required>
+              </div>
+              <div class="field">
+                <label for="orario">Orario</label>
+                <select id="orario" name="orario" required>
+                  <option value="19:30">19:30</option>
+                  <option value="20:00" selected>20:00</option>
+                  <option value="20:30">20:30</option>
+                  <option value="21:00">21:00</option>
+                  <option value="21:30">21:30</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="telefono">Telefono</label>
+                <input id="telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required placeholder="+39" pattern="^[0-9+()\s.-]{8,20}$">
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn" type="submit">Conferma la richiesta</button>
+            </div>
+            <p class="form-hint">Nessun pagamento online. Ti rispondiamo dalla sala, di solito entro la giornata.</p>
+          </form>
+
+          <div class="form-success" id="form-success" hidden>
+            <p class="eyebrow">Richiesta pronta</p>
+            <h3 id="thanks-title">Grazie.</h3>
+            <p>Il messaggio per la sala è pronto. La prenotazione resta in attesa finché non ricevi conferma.</p>
+            <p class="recap" id="recap"></p>
+            <div class="form-actions">
+              <a class="btn" id="wa-link" href="#" target="_blank" rel="noopener noreferrer">Invia su WhatsApp</a>
+              <button class="btn btn-ghost" id="edit-request" type="button">Modifica la richiesta</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================== Footer ============================== -->
+  <footer class="footer" id="dove-siamo">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="#hero">AURELIA</a>
+          <p>Alta cucina. Ventiquattro coperti, una brigata, la stagione.</p>
+          <div class="socials">
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                <rect x="3.5" y="3.5" width="17" height="17" rx="4"></rect>
+                <circle cx="12" cy="12" r="4"></circle>
+                <circle cx="17.4" cy="6.6" r="0.8" fill="currentColor" stroke="none"></circle>
+              </svg>
+            </a>
+            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M14.5 8.5H16V6h-1.8C11.9 6 11 7.2 11 9.1V10H9v2.5h2V18h2.6v-5.5h1.8l.3-2.5H13.6V9.2c0-.5.2-.7.9-.7Z"></path>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div>
+          <h2>Orari</h2>
+          <ul>
+            <li>Martedì — Sabato</li>
+            <li>19:30 — 23:00</li>
+            <li>Domenica e lunedì</li>
+            <li>Chiuso</li>
+          </ul>
+        </div>
+
+        <div>
+          <h2>Indirizzo</h2>
+          <ul>
+            <li>Via Giulia 92</li>
+            <li>00186 Roma</li>
+            <li>Lazio, Italia</li>
+          </ul>
+        </div>
+
+        <div>
+          <h2>Contatti</h2>
+          <ul>
+            <li><a href="tel:+390668894410">+39 06 6889 4410</a></li>
+            <li><a href="mailto:prenotazioni@aurelia-altacucina.it">prenotazioni@aurelia-altacucina.it</a></li>
+            <li><a href="#prenota">Richiedi un tavolo</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="legal">
+        <span>© 2026 Aurelia — Alta Cucina. Progetto dimostrativo per portfolio.</span>
+        <span>Fotografie: Unsplash.</span>
+      </div>
+    </div>
+  </footer>
+
+  <noscript>
+    <style>#loader { display: none; }</style>
+  </noscript>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* Numero dimostrativo, in formato internazionale senza + né spazi.
+         Sostituiscilo con il numero reale della sala prima di pubblicare. */
+      var WHATSAPP_NUMBER = "390668894410";
+
+      var nav = document.getElementById("nav");
+      var toggle = document.getElementById("nav-toggle");
+      var panel = document.getElementById("nav-panel");
+      var loader = document.getElementById("loader");
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* Loader di ingresso */
+      function hideLoader() {
+        loader.classList.add("is-done");
+      }
+
+      if (reduceMotion) {
+        hideLoader();
+      } else {
+        window.addEventListener("load", function () {
+          window.setTimeout(hideLoader, 700);
+        });
+      }
+
+      /* Navbar scura dopo il primo scroll */
+      function onScroll() {
+        nav.classList.toggle("is-scrolled", window.scrollY > 24);
+      }
+
+      onScroll();
+      window.addEventListener("scroll", onScroll, { passive: true });
+
+      /* Menu mobile */
+      function closeNav() {
+        panel.classList.remove("is-open");
+        toggle.classList.remove("is-open");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Apri il menu");
+        document.body.style.overflow = "";
+      }
+
+      function openNav() {
+        panel.classList.add("is-open");
+        toggle.classList.add("is-open");
+        toggle.setAttribute("aria-expanded", "true");
+        toggle.setAttribute("aria-label", "Chiudi il menu");
+        document.body.style.overflow = "hidden";
+      }
+
+      toggle.addEventListener("click", function () {
+        if (panel.classList.contains("is-open")) closeNav();
+        else openNav();
+      });
+
+      panel.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", closeNav);
+      });
+
+      window.addEventListener("resize", function () {
+        if (window.innerWidth > 760) closeNav();
+      });
+
+      /* Tab del menu */
+      var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-tab]"));
+      var panels = Array.prototype.slice.call(document.querySelectorAll("[data-panel]"));
+
+      function selectTab(name) {
+        tabs.forEach(function (tab) {
+          var active = tab.getAttribute("data-tab") === name;
+          tab.classList.toggle("is-active", active);
+          tab.setAttribute("aria-selected", active ? "true" : "false");
+          tab.tabIndex = active ? 0 : -1;
+        });
+
+        panels.forEach(function (item) {
+          var active = item.getAttribute("data-panel") === name;
+          item.classList.toggle("is-active", active);
+          item.hidden = !active;
+        });
+      }
+
+      tabs.forEach(function (tab, index) {
+        tab.tabIndex = index === 0 ? 0 : -1;
+        tab.addEventListener("click", function () {
+          selectTab(tab.getAttribute("data-tab"));
+        });
+
+        tab.addEventListener("keydown", function (event) {
+          if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+          event.preventDefault();
+          var next = event.key === "ArrowRight" ? index + 1 : index - 1;
+          if (next < 0) next = tabs.length - 1;
+          if (next >= tabs.length) next = 0;
+          tabs[next].focus();
+          selectTab(tabs[next].getAttribute("data-tab"));
+        });
+      });
+
+      /* Apparizione delle sezioni, se manca animation-timeline */
+      if (!reduceMotion && !CSS.supports("animation-timeline", "view()")) {
+        var reveals = document.querySelectorAll(".reveal");
+        if ("IntersectionObserver" in window) {
+          var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("is-in");
+              observer.unobserve(entry.target);
+            });
+          }, { threshold: 0.16 });
+
+          reveals.forEach(function (el) { observer.observe(el); });
+        } else {
+          reveals.forEach(function (el) { el.classList.add("is-in"); });
+        }
+      }
+
+      /* Prenotazione → messaggio WhatsApp */
+      var form = document.getElementById("booking-form");
+      var success = document.getElementById("form-success");
+      var thanks = document.getElementById("thanks-title");
+      var recap = document.getElementById("recap");
+      var waLink = document.getElementById("wa-link");
+      var editBtn = document.getElementById("edit-request");
+      var dateInput = document.getElementById("data");
+
+      var today = new Date();
+      var month = String(today.getMonth() + 1).padStart(2, "0");
+      var day = String(today.getDate()).padStart(2, "0");
+      dateInput.min = today.getFullYear() + "-" + month + "-" + day;
+
+      function peopleLabel(value) {
+        if (value === "1") return "1 persona";
+        if (value === "8") return "8 o più persone";
+        return value + " persone";
+      }
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        form.classList.add("was-validated");
+        if (!form.checkValidity()) {
+          var firstInvalid = form.querySelector(":invalid");
+          if (firstInvalid) firstInvalid.focus();
+          return;
+        }
+
+        var nome = form.nome.value.trim();
+        var persone = form.persone.value;
+        var data = form.data.value;
+        var orario = form.orario.value;
+        var telefono = form.telefono.value.trim();
+
+        var dataEstesa = new Date(data + "T00:00:00").toLocaleDateString("it-IT", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        });
+
+        var messaggio = "Buonasera, sono " + nome +
+          ". Desidero prenotare un tavolo da Aurelia per " + peopleLabel(persone) +
+          ", " + dataEstesa + " alle " + orario +
+          ". Telefono: " + telefono + ".";
+
+        thanks.textContent = "Grazie, " + nome + ".";
+        recap.textContent = peopleLabel(persone) + " · " + dataEstesa + " · ore " + orario;
+        waLink.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(messaggio);
+
+        form.hidden = true;
+        success.hidden = false;
+        success.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      });
+
+      editBtn.addEventListener("click", function () {
+        success.hidden = true;
+        form.hidden = false;
+        form.nome.focus();
+      });
+    })();
+  </script>
+</body>
+</html>
